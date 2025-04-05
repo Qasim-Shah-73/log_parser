@@ -1,0 +1,84 @@
+<h1>Log Entries</h1>
+
+<!-- Filter and Sorting Form -->
+<div class="mb-3">
+  <%= form_with url: log_entries_path, method: :get, local: true do |form| %>
+    <div class="row">
+      <div class="col-md-3">
+        <%= form.label :country, "Filter by Country" %>
+        <%= form.text_field :country, value: @country, class: "form-control", placeholder: "e.g. GB, US" %>
+      </div>
+
+      <div class="col-md-3">
+        <%= form.label :sort_order, "Sort by Duration" %>
+        <%= form.select :sort_order, options_for_select([['Ascending', 'asc'], ['Descending', 'desc']], @sort_order), {}, class: "form-control" %>
+      </div>
+
+      <div class="col-md-3">
+        <%= form.submit "Apply Filters", class: "btn btn-primary mt-4" %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= button_to "New Log Entry", new_log_entry_path, method: :get, class: "btn btn-success" %>
+</div>
+
+<!-- Summary of Formats - Moved before records table -->
+<% if @summary.present? %>
+  <div class="mb-4">
+    <h3>Summary of Formats</h3>
+    <ul>
+      <% @summary.each do |format, count| %>
+        <li><%= format || "Unknown" %>: <%= count %> request<%= "s" if count != 1 %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<!-- Log Entries Table -->
+<% if @log_entries.present? %>
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>PID</th>
+          <th>UUID</th>
+          <th>Remote IP</th>
+          <th>Client IP</th>
+          <th>Country</th>
+          <th>Sticky Identifier</th>
+          <th>Referer</th>
+          <th>HTTP Method</th>
+          <th>Controller</th>
+          <th>Action</th>
+          <th>Duration (s)</th>
+          <th>Format</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @log_entries.each do |entry| %>
+          <tr>
+            <td><%= entry&.timestamp %></td>
+            <td><%= entry&.pid %></td>
+            <td title="<%= entry&.request_uuid %>"><%= entry&.request_uuid %></td>
+            <td><%= entry&.remote_ip %></td> 
+            <td><%= entry&.client_ip %></td> 
+            <td><%= entry&.country %></td>
+            <td title="<%= entry&.sticky_identifier %>"><%= entry&.sticky_identifier %></td> 
+            <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= entry&.referer %>"><%= entry&.referer %></td>
+            <td><%= entry&.http_method %></td>
+            <td title="<%= entry&.controller %>"><%= entry&.controller %></td>
+            <td><%= entry&.action %></td>
+            <td style="text-align: right;"><%= entry&.duration %></td>
+            <td><%= entry&.format %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="alert alert-warning">
+    No log entries found based on the current filters.
+  </div>
+<% end %>
